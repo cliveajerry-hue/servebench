@@ -8,7 +8,7 @@ import json
 import statistics
 import subprocess
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -102,20 +102,19 @@ def run_model(exe: Path, model: str) -> dict:
     args = [str(exe), "-m", str(MODELS_DIR / model), "--port", str(PORT), "-c", "4096", "-np", "1"]
     log_path = Path("results/raw") / f"llama-server_{Path(model).stem}.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    log = open(log_path, "w")
-    proc = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT)
-    try:
-        t_load = time.perf_counter()
-        wait_ready(proc)
-        load_s = time.perf_counter() - t_load
-        with httpx.Client(timeout=300) as client:
-            ask(client, WARMUP)
-            rows = [ask(client, p) for p in PROMPTS]
-    finally:
-        proc.terminate()
-        proc.wait(timeout=30)
-        log.close()
-    med = lambda k: round(statistics.median(r[k] for r in rows), 2)  # noqa: E731
+    with open(log_path, "w") as log:
+        proc = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            t_load = time.perf_counter()
+            wait_ready(proc)
+            load_s = time.perf_counter() - t_load
+            with httpx.Client(timeout=300) as client:
+                ask(client, WARMUP)
+                rows = [ask(client, p) for p in PROMPTS]
+        finally:
+            proc.terminate()
+            proc.wait(timeout=30)
+    med = lambda k: round(statistics.median(r[k] for r in rows), 2)
     return {
         "model": model,
         "server_args": args[1:],
@@ -130,9 +129,9 @@ def run_model(exe: Path, model: str) -> dict:
 
 def main() -> None:
     exe = server_exe()
-    version = subprocess.run([str(exe), "--version"], capture_output=True, text=True)
+    version = subprocess.run([str(exe), "--version"], check=False, capture_output=True, text=True)
     out = {
-        "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "hardware": collect(),
         "engine": {"name": "llama.cpp llama-server (official Linux CPU build, b12977)", "exe": exe.as_posix(), "version": (version.stdout + version.stderr).strip()},
         "settings": {"users": 1, "max_tokens": MAX_TOKENS, "temperature": 0, "ctx": 4096, "parallel_slots": 1,

@@ -15,14 +15,14 @@ WSL_PROBE = ". /etc/os-release; echo $VERSION_ID; uname -r; nproc; awk '/MemTota
 
 
 def ps(cmd: str) -> str:
-    out = subprocess.run(["powershell.exe", "-NoProfile", "-Command", cmd], capture_output=True, text=True)
+    out = subprocess.run(["powershell.exe", "-NoProfile", "-Command", cmd], check=False, capture_output=True, text=True)
     return out.stdout.strip()
 
 
 def wsl_side() -> dict:
     cmd = ["sh", "-c", WSL_PROBE] if IN_WSL else ["wsl.exe", "-d", DISTRO, "--", "sh", "-c", WSL_PROBE]
     try:
-        lines = subprocess.run(cmd, capture_output=True, text=True, timeout=60).stdout.split()
+        lines = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=60).stdout.split()
         version, kernel, vcpus, mem_kb = lines[:4]
     except (FileNotFoundError, subprocess.TimeoutExpired, ValueError):
         return {"installed": False}

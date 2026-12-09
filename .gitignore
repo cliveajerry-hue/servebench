@@ -8,3 +8,5 @@ __pycache__/
 *.log
 results/raw/
 .env
+.ruff_cache/
+.pytest_cache/
