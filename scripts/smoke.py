@@ -41,13 +41,13 @@ def server_exe() -> Path:
     return found[0]
 
 
-def wait_ready(proc: subprocess.Popen, timeout: float = 120) -> None:
+def wait_ready(proc: subprocess.Popen, timeout: float = 120, url: str = URL) -> None:
     end = time.time() + timeout
     while time.time() < end:
         if proc.poll() is not None:
-            raise RuntimeError(f"llama-server exited with code {proc.returncode}")
+            raise RuntimeError(f"{proc.args[0]} exited with code {proc.returncode}")
         try:
-            if httpx.get(f"{URL}/health", timeout=2).status_code == 200:
+            if httpx.get(f"{url}/health", timeout=2).status_code == 200:
                 return
         except httpx.HTTPError:
             pass
