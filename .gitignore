@@ -1,0 +1,10 @@
+models/
+tools/
+.venv/
+__pycache__/
+*.pyc
+*.gguf
+*.zip
+*.log
+results/raw/
+.env

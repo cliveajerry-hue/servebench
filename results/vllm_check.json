@@ -1,0 +1,133 @@
+{
+  "checked_at": "2026-12-09",
+  "hardware": {
+    "cpu_model": "Intel(R) Core(TM) Ultra 7 258V",
+    "physical_cores": 8,
+    "logical_threads": 8,
+    "cpu_max_mhz_reported": 2200,
+    "ram_gb": 31.6,
+    "os": "Microsoft Windows 11 Pro",
+    "os_version": "10.0.26300",
+    "os_display_version": "26H2",
+    "power_plugged_in": true,
+    "wsl2": {
+      "installed": true,
+      "distro": "Ubuntu 26.04",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "vcpus": 8,
+      "ram_gb": 15.4
+    },
+    "engine_env": "WSL2 Ubuntu 26.04",
+    "python": "3.12.16"
+  },
+  "engine_env": "WSL2 Ubuntu 26.04",
+  "vllm_wheel": "vllm-0.35.0+cpu-cp38-abi3-manylinux_2_39_x86_64.whl (official GitHub release)",
+  "torch": "2.14.0+cpu",
+  "python": "3.12 (uv venv ~/vllm-cpu-venv)",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct, safetensors, bfloat16 (full precision, not quantized)",
+  "fairness_note": "vLLM used full-precision (bf16) weights, llama.cpp used GGUF quantized weights (Q4_K_M, Q8_0). The two speeds are not a fair head-to-head.",
+  "first_try_dec9": {
+    "time_used_min": 15,
+    "attempts": [
+      {
+        "step": "first start",
+        "result": "crash: libnuma.so.1 missing (system library, needs sudo apt install)"
+      },
+      {
+        "step": "libnuma1 Ubuntu package unpacked into user folder, LD_LIBRARY_PATH set",
+        "result": "native AVX2 kernels load, then crash: no g++ for torch.compile"
+      },
+      {
+        "step": "added --enforce-eager",
+        "result": "server reaches ready, first request crashes: no C compiler for Triton CPU kernels"
+      }
+    ],
+    "blocker": "no libnuma and no gcc in Ubuntu"
+  },
+  "second_try_dec9": {
+    "time_box_min": 20,
+    "time_used_min": 13,
+    "system_change_by_clive": "sudo apt install build-essential libnuma-dev (gcc 15.2.0)",
+    "runs": "yes in eager mode (--enforce-eager). Default compiled mode did not finish.",
+    "eager_mode": {
+      "server_args": "--max-model-len 4096 --max-num-seqs 1 --dtype bfloat16 --enforce-eager, VLLM_CPU_KVCACHE_SPACE=4",
+      "settings": {
+        "users": 1,
+        "max_tokens": 128,
+        "temperature": 0,
+        "warmup_requests": 1,
+        "prompts": "same 5 as phase0_smoke.json",
+        "client": "scripts.smoke.ask"
+      },
+      "median_ttft_ms": 188.4,
+      "median_output_tok_per_s": 16.29,
+      "median_end_to_end_tok_per_s": 16.07,
+      "requests": [
+        {
+          "prompt": "Explain what a CPU cache is in three sentences.",
+          "prompt_tokens": 40,
+          "output_tokens": 104,
+          "ttft_ms": 331.9,
+          "total_ms": 8525.2,
+          "output_tok_per_s": 12.57,
+          "end_to_end_tok_per_s": 12.2,
+          "server_predicted_per_s": null,
+          "server_prompt_ms": null,
+          "text_preview": "A CPU (Central Processing Unit) cache is a small, fast storage area within the CPU that temporarily stores frequently ac"
+        },
+        {
+          "prompt": "Write a short haiku about autumn rain.",
+          "prompt_tokens": 38,
+          "output_tokens": 19,
+          "ttft_ms": 183.2,
+          "total_ms": 1072.1,
+          "output_tok_per_s": 20.25,
+          "end_to_end_tok_per_s": 17.72,
+          "server_predicted_per_s": null,
+          "server_prompt_ms": null,
+          "text_preview": "Autumn's rain falls,\nWhispering through leaves,\nSilent beauty descends."
+        },
+        {
+          "prompt": "List five common uses of the Python programming language.",
+          "prompt_tokens": 39,
+          "output_tokens": 128,
+          "ttft_ms": 171.4,
+          "total_ms": 7966.3,
+          "output_tok_per_s": 16.29,
+          "end_to_end_tok_per_s": 16.07,
+          "server_predicted_per_s": null,
+          "server_prompt_ms": null,
+          "text_preview": "Sure! Here are five common uses of the Python programming language:\n\n1. **Web Development**: Python is widely used for w"
+        },
+        {
+          "prompt": "What is the difference between latency and throughput?",
+          "prompt_tokens": 38,
+          "output_tokens": 128,
+          "ttft_ms": 188.4,
+          "total_ms": 8940.0,
+          "output_tok_per_s": 14.51,
+          "end_to_end_tok_per_s": 14.32,
+          "server_predicted_per_s": null,
+          "server_prompt_ms": null,
+          "text_preview": "Latency refers to the time it takes for data to travel from one point in the network to another, including any delays ca"
+        },
+        {
+          "prompt": "Summarize the plot of Romeo and Juliet in one paragraph.",
+          "prompt_tokens": 42,
+          "output_tokens": 128,
+          "ttft_ms": 244.3,
+          "total_ms": 7781.2,
+          "output_tok_per_s": 16.85,
+          "end_to_end_tok_per_s": 16.45,
+          "server_predicted_per_s": null,
+          "server_prompt_ms": null,
+          "text_preview": "Romeo and Juliet is a tragic love story that follows the lives of two young lovers who fall in love with each other but "
+        }
+      ]
+    },
+    "compiled_mode": {
+      "result": "did not finish",
+      "detail": "server not ready after 10 min. One worker at 100% CPU, 14.6 of 15.4 GB WSL2 RAM, swapping. Stopped."
+    }
+  }
+}

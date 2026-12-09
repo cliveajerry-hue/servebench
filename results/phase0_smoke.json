@@ -1,0 +1,366 @@
+{
+  "run_at": "2026-12-09T06:05:00+00:00",
+  "hardware": {
+    "cpu_model": "Intel(R) Core(TM) Ultra 7 258V",
+    "physical_cores": 8,
+    "logical_threads": 8,
+    "cpu_max_mhz_reported": 2200,
+    "ram_gb": 31.6,
+    "os": "Microsoft Windows 11 Pro",
+    "os_version": "10.0.26300",
+    "os_display_version": "26H2",
+    "power_plugged_in": true,
+    "wsl2": {
+      "installed": true,
+      "distro": "Ubuntu 26.04",
+      "kernel": "6.18.33.2-microsoft-standard-WSL2",
+      "vcpus": 8,
+      "ram_gb": 15.4
+    },
+    "engine_env": "WSL2 Ubuntu 26.04",
+    "python": "3.12.16"
+  },
+  "engine": {
+    "name": "llama.cpp llama-server (official Linux CPU build, b12977)",
+    "exe": "/home/clive/tools/llama-b12977/llama-b12977/llama-server",
+    "version": "version: 1.1.1-dev (build 12977, commit 1579b0254)\nbuilt with GNU 11.4.0 for Linux x86_64"
+  },
+  "settings": {
+    "users": 1,
+    "max_tokens": 128,
+    "temperature": 0,
+    "ctx": 4096,
+    "parallel_slots": 1,
+    "threads": "llama-server default",
+    "warmup_requests": 1,
+    "prompts": [
+      "Explain what a CPU cache is in three sentences.",
+      "Write a short haiku about autumn rain.",
+      "List five common uses of the Python programming language.",
+      "What is the difference between latency and throughput?",
+      "Summarize the plot of Romeo and Juliet in one paragraph."
+    ]
+  },
+  "results": [
+    {
+      "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "server_args": [
+        "-m",
+        "/home/clive/models/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "--port",
+        "8089",
+        "-c",
+        "4096",
+        "-np",
+        "1"
+      ],
+      "load_s": 0.6,
+      "median_ttft_ms": 68.1,
+      "median_output_tok_per_s": 66.83,
+      "median_end_to_end_tok_per_s": 65.05,
+      "median_server_predicted_per_s": 66.83,
+      "requests": [
+        {
+          "prompt": "Explain what a CPU cache is in three sentences.",
+          "prompt_tokens": 40,
+          "output_tokens": 60,
+          "ttft_ms": 553.5,
+          "total_ms": 1829.9,
+          "output_tok_per_s": 46.22,
+          "end_to_end_tok_per_s": 32.79,
+          "server_predicted_per_s": 46.24,
+          "server_prompt_ms": 551.8,
+          "text_preview": "A CPU cache is a small, fast memory that stores frequently accessed data, such as instructions and data from memory, to "
+        },
+        {
+          "prompt": "Write a short haiku about autumn rain.",
+          "prompt_tokens": 38,
+          "output_tokens": 17,
+          "ttft_ms": 67.0,
+          "total_ms": 254.9,
+          "output_tok_per_s": 85.18,
+          "end_to_end_tok_per_s": 66.7,
+          "server_predicted_per_s": 85.34,
+          "server_prompt_ms": 65.0,
+          "text_preview": "Autumn rain falls,\nWhispers through the leaves,\nSilent, sweet."
+        },
+        {
+          "prompt": "List five common uses of the Python programming language.",
+          "prompt_tokens": 39,
+          "output_tokens": 128,
+          "ttft_ms": 67.3,
+          "total_ms": 1967.8,
+          "output_tok_per_s": 66.83,
+          "end_to_end_tok_per_s": 65.05,
+          "server_predicted_per_s": 66.83,
+          "server_prompt_ms": 64.9,
+          "text_preview": "Sure, here are five common uses of the Python programming language:\n\n1. **Web Development**: Python is widely used for w"
+        },
+        {
+          "prompt": "What is the difference between latency and throughput?",
+          "prompt_tokens": 38,
+          "output_tokens": 128,
+          "ttft_ms": 68.1,
+          "total_ms": 1566.1,
+          "output_tok_per_s": 84.78,
+          "end_to_end_tok_per_s": 81.73,
+          "server_predicted_per_s": 84.8,
+          "server_prompt_ms": 64.3,
+          "text_preview": "Latency and throughput are two important performance metrics in computer systems, and they are closely related but disti"
+        },
+        {
+          "prompt": "Summarize the plot of Romeo and Juliet in one paragraph.",
+          "prompt_tokens": 42,
+          "output_tokens": 128,
+          "ttft_ms": 85.3,
+          "total_ms": 3608.8,
+          "output_tok_per_s": 36.04,
+          "end_to_end_tok_per_s": 35.47,
+          "server_predicted_per_s": 36.05,
+          "server_prompt_ms": 83.1,
+          "text_preview": "Romeo and Juliet is a tragic love story that follows the lives of two young lovers, Romeo and Juliet, who are both desti"
+        }
+      ]
+    },
+    {
+      "model": "qwen2.5-0.5b-instruct-q8_0.gguf",
+      "server_args": [
+        "-m",
+        "/home/clive/models/qwen2.5-0.5b-instruct-q8_0.gguf",
+        "--port",
+        "8089",
+        "-c",
+        "4096",
+        "-np",
+        "1"
+      ],
+      "load_s": 1.0,
+      "median_ttft_ms": 56.6,
+      "median_output_tok_per_s": 58.28,
+      "median_end_to_end_tok_per_s": 57.37,
+      "median_server_predicted_per_s": 58.31,
+      "requests": [
+        {
+          "prompt": "Explain what a CPU cache is in three sentences.",
+          "prompt_tokens": 40,
+          "output_tokens": 58,
+          "ttft_ms": 64.2,
+          "total_ms": 1302.3,
+          "output_tok_per_s": 46.04,
+          "end_to_end_tok_per_s": 44.54,
+          "server_predicted_per_s": 46.04,
+          "server_prompt_ms": 62.5,
+          "text_preview": "A CPU cache is a small, fast storage area on a computer's central processing unit (CPU) that temporarily stores data tha"
+        },
+        {
+          "prompt": "Write a short haiku about autumn rain.",
+          "prompt_tokens": 38,
+          "output_tokens": 18,
+          "ttft_ms": 59.3,
+          "total_ms": 279.5,
+          "output_tok_per_s": 77.18,
+          "end_to_end_tok_per_s": 64.39,
+          "server_predicted_per_s": 77.24,
+          "server_prompt_ms": 56.8,
+          "text_preview": "Autumn rain falls,\nWhispering through leaves,\nSilent, yet full."
+        },
+        {
+          "prompt": "List five common uses of the Python programming language.",
+          "prompt_tokens": 39,
+          "output_tokens": 128,
+          "ttft_ms": 53.1,
+          "total_ms": 3447.4,
+          "output_tok_per_s": 37.42,
+          "end_to_end_tok_per_s": 37.13,
+          "server_predicted_per_s": 37.42,
+          "server_prompt_ms": 51.7,
+          "text_preview": "Sure, here are five common uses of the Python programming language:\n\n1. **Web Development**: Python is widely used for w"
+        },
+        {
+          "prompt": "What is the difference between latency and throughput?",
+          "prompt_tokens": 38,
+          "output_tokens": 128,
+          "ttft_ms": 52.1,
+          "total_ms": 2231.1,
+          "output_tok_per_s": 58.28,
+          "end_to_end_tok_per_s": 57.37,
+          "server_predicted_per_s": 58.31,
+          "server_prompt_ms": 49.8,
+          "text_preview": "Latency and throughput are two important terms in network communication, but they are not exactly the same. Let's break "
+        },
+        {
+          "prompt": "Summarize the plot of Romeo and Juliet in one paragraph.",
+          "prompt_tokens": 42,
+          "output_tokens": 106,
+          "ttft_ms": 56.6,
+          "total_ms": 1498.4,
+          "output_tok_per_s": 72.82,
+          "end_to_end_tok_per_s": 70.74,
+          "server_predicted_per_s": 72.83,
+          "server_prompt_ms": 52.3,
+          "text_preview": "Romeo and Juliet are two young lovers who are passionate about each other and are determined to be together. They are bo"
+        }
+      ]
+    },
+    {
+      "model": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "server_args": [
+        "-m",
+        "/home/clive/models/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        "--port",
+        "8089",
+        "-c",
+        "4096",
+        "-np",
+        "1"
+      ],
+      "load_s": 3.1,
+      "median_ttft_ms": 135.4,
+      "median_output_tok_per_s": 34.88,
+      "median_end_to_end_tok_per_s": 34.01,
+      "median_server_predicted_per_s": 34.89,
+      "requests": [
+        {
+          "prompt": "Explain what a CPU cache is in three sentences.",
+          "prompt_tokens": 40,
+          "output_tokens": 50,
+          "ttft_ms": 122.1,
+          "total_ms": 1322.2,
+          "output_tok_per_s": 40.83,
+          "end_to_end_tok_per_s": 37.82,
+          "server_predicted_per_s": 40.85,
+          "server_prompt_ms": 117.7,
+          "text_preview": "A CPU cache is a small, fast memory storage area built directly into the CPU to store frequently used data and instructi"
+        },
+        {
+          "prompt": "Write a short haiku about autumn rain.",
+          "prompt_tokens": 38,
+          "output_tokens": 19,
+          "ttft_ms": 147.1,
+          "total_ms": 954.2,
+          "output_tok_per_s": 22.3,
+          "end_to_end_tok_per_s": 19.91,
+          "server_predicted_per_s": 22.35,
+          "server_prompt_ms": 142.5,
+          "text_preview": "Autumn's gentle rain,\nLeaves whispering underfoot,\nNature's soothing song."
+        },
+        {
+          "prompt": "List five common uses of the Python programming language.",
+          "prompt_tokens": 39,
+          "output_tokens": 128,
+          "ttft_ms": 121.7,
+          "total_ms": 3763.1,
+          "output_tok_per_s": 34.88,
+          "end_to_end_tok_per_s": 34.01,
+          "server_predicted_per_s": 34.89,
+          "server_prompt_ms": 117.1,
+          "text_preview": "1. Web Development: Python is often used to build web applications and websites. It is popular for its simplicity and re"
+        },
+        {
+          "prompt": "What is the difference between latency and throughput?",
+          "prompt_tokens": 38,
+          "output_tokens": 128,
+          "ttft_ms": 135.4,
+          "total_ms": 3758.8,
+          "output_tok_per_s": 35.05,
+          "end_to_end_tok_per_s": 34.05,
+          "server_predicted_per_s": 35.06,
+          "server_prompt_ms": 128.6,
+          "text_preview": "Latency and throughput are two important performance metrics used to evaluate the performance of a network or a system. "
+        },
+        {
+          "prompt": "Summarize the plot of Romeo and Juliet in one paragraph.",
+          "prompt_tokens": 42,
+          "output_tokens": 116,
+          "ttft_ms": 152.1,
+          "total_ms": 3959.9,
+          "output_tok_per_s": 30.2,
+          "end_to_end_tok_per_s": 29.29,
+          "server_predicted_per_s": 30.21,
+          "server_prompt_ms": 145.7,
+          "text_preview": "Romeo and Juliet is a tragic love story set in Verona, Italy. The two young lovers, Romeo and Juliet, fall deeply in lov"
+        }
+      ]
+    },
+    {
+      "model": "qwen2.5-1.5b-instruct-q8_0.gguf",
+      "server_args": [
+        "-m",
+        "/home/clive/models/qwen2.5-1.5b-instruct-q8_0.gguf",
+        "--port",
+        "8089",
+        "-c",
+        "4096",
+        "-np",
+        "1"
+      ],
+      "load_s": 1.0,
+      "median_ttft_ms": 163.9,
+      "median_output_tok_per_s": 20.16,
+      "median_end_to_end_tok_per_s": 19.8,
+      "median_server_predicted_per_s": 20.16,
+      "requests": [
+        {
+          "prompt": "Explain what a CPU cache is in three sentences.",
+          "prompt_tokens": 40,
+          "output_tokens": 50,
+          "ttft_ms": 159.2,
+          "total_ms": 1978.7,
+          "output_tok_per_s": 26.93,
+          "end_to_end_tok_per_s": 25.27,
+          "server_predicted_per_s": 26.98,
+          "server_prompt_ms": 157.9,
+          "text_preview": "A CPU cache is a small, fast memory located near the CPU that stores copies of frequently accessed data and instructions"
+        },
+        {
+          "prompt": "Write a short haiku about autumn rain.",
+          "prompt_tokens": 38,
+          "output_tokens": 19,
+          "ttft_ms": 151.1,
+          "total_ms": 1392.4,
+          "output_tok_per_s": 14.5,
+          "end_to_end_tok_per_s": 13.65,
+          "server_predicted_per_s": 14.52,
+          "server_prompt_ms": 146.1,
+          "text_preview": "Autumn rain falls,\nLeaves dance in the wet mist,\nNature's soft sigh."
+        },
+        {
+          "prompt": "List five common uses of the Python programming language.",
+          "prompt_tokens": 39,
+          "output_tokens": 128,
+          "ttft_ms": 163.9,
+          "total_ms": 6463.9,
+          "output_tok_per_s": 20.16,
+          "end_to_end_tok_per_s": 19.8,
+          "server_predicted_per_s": 20.16,
+          "server_prompt_ms": 160.0,
+          "text_preview": "1. Web Development: Python is widely used for web development, particularly with the help of frameworks like Django and "
+        },
+        {
+          "prompt": "What is the difference between latency and throughput?",
+          "prompt_tokens": 38,
+          "output_tokens": 128,
+          "ttft_ms": 345.1,
+          "total_ms": 6030.6,
+          "output_tok_per_s": 22.34,
+          "end_to_end_tok_per_s": 21.22,
+          "server_predicted_per_s": 22.34,
+          "server_prompt_ms": 336.8,
+          "text_preview": "Latency and throughput are two important concepts in computer networking and data transmission. Here's a comparison of t"
+        },
+        {
+          "prompt": "Summarize the plot of Romeo and Juliet in one paragraph.",
+          "prompt_tokens": 42,
+          "output_tokens": 115,
+          "ttft_ms": 247.1,
+          "total_ms": 6372.1,
+          "output_tok_per_s": 18.61,
+          "end_to_end_tok_per_s": 18.05,
+          "server_predicted_per_s": 18.61,
+          "server_prompt_ms": 238.2,
+          "text_preview": "Romeo and Juliet is a tragic love story set in Verona, Italy. The two young lovers, Romeo Montague and Juliet Capulet, f"
+        }
+      ]
+    }
+  ]
+}
