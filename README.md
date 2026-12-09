@@ -2,7 +2,7 @@
 
 A small LLM inference service on a laptop CPU, measured end to end: latency, throughput and answer quality, before and after each optimization.
 
-Status: Phase 2 (load tester and baseline) done. Optimizations, the quality eval and the full README come in later phases.
+Status: Phase 3 (optimizations on DEV workloads) done. The quality eval, the final run and the full README come in later phases.
 
 Engine: llama.cpp `llama-server` (official Linux CPU build b12977, run in WSL2). Models: Qwen2.5-0.5B-Instruct and Qwen2.5-1.5B-Instruct (GGUF). All numbers are laptop CPU numbers, not GPU numbers.
 
@@ -75,6 +75,73 @@ The baseline (`scripts/phase2_baseline.py`) runs 0.5B Q4_K_M with 1 slot, 8 thre
 ```
 
 The runner stops if Windows CPU is above 15% before it starts. While it runs it asks Windows to stay awake (no Modern Standby, power settings unchanged), and it saves any standby or Windows Update events from that time in the results file, because both slow a laptop CPU a lot. The load tester runs in the same WSL2 VM as the engine, so it shares the CPU. Laptop CPU numbers are not GPU numbers.
+
+## Phase 3: optimizations on DEV workloads
+
+Phase 2 showed about 20% drift between repeats on this laptop, so no experiment is compared with the old Phase 2 numbers. `scripts/phase3.py` reruns every experiment's control in the same session:
+
+- Paired and interleaved: each repeat runs every config of an experiment once, and the config order rotates from repeat to repeat. llama-server is restarted for each config, with a 30 s cooldown before each run. When a config has a cache on, the engine and gateway restart at every user level too, so a cache never carries over from one level to the next.
+- Experiments run in order and each one uses the picks before it: threads, parallel slots, prompt prefix cache, gateway response cache, model and quantization, gateway overhead.
+- A Windows helper keeps the laptop awake and logs `% Processor Performance` and `% Processor Time` every 5 s. Every result stores those samples, the power mode, the Windows Update pause and any standby or update events.
+- A repeat is thrown out and redone (and the results file says so) if the idle check fails, a standby or update event happens, a run errors, or a cell runs at under 85% of its median CPU performance across repeats.
+
+```bash
+~/servebench-venv/bin/python -m scripts.phase3            # skips experiments already saved
+~/servebench-venv/bin/python -m scripts.phase3 --smoke    # tiny dry run into results/raw/phase3_smoke/
+```
+
+Output: `results/phase3_<experiment>.json` (hardware, server args, gateway settings, workload hash, every repeat and request, CPU samples, events, the pick and its rule), `results/phase3_summary.json` and `results/charts/phase3_<experiment>.png`.
+
+### Phase 3 results (DEV, 3 paired repeats each)
+
+Run on Dec 9, 2026, 3.9 hours, Intel Core Ultra 7 258V, WSL2 Ubuntu 26.04, power mode Best performance, plugged in, Windows Update paused. No standby or update events, every idle check passed (2.5% to 9.7% Windows CPU), no repeat thrown out. Under load the CPU ran at 131% to 183% of base speed (median 142%), so no heat slowdown showed up. Cells are the median of 3 repeats with min to max in brackets. These numbers are for picking settings only. The final numbers come from the locked Phase 5 run.
+
+**a. Threads** (1 slot, `a_short`). Pick: **6 threads** (highest output tok/s at 4 users). With 8 threads llama-server competes with the load tester and gateway for the 8 cores.
+
+| Threads | tok/s, 1 user | tok/s, 4 users |
+|---|---|---|
+| 4 | 74.9 (73.9 to 75.1) | 75.3 (75.3 to 75.6) |
+| 6 | 84.6 (84.0 to 84.6) | 81.1 (80.7 to 83.0) |
+| 8 | 61.4 (50.8 to 69.8) | 66.5 (66.0 to 70.0) |
+
+**b. Parallel slots, continuous batching** (6 threads, `-c 4096` per slot, gateway `MAX_CONCURRENCY` = slots, `a_short`). Pick: **8 slots** (highest output tok/s at 8 users, 0 errors). At 8 users that is 1.63 times the throughput of 1 slot and a 34% lower p95 latency (12.67 s to 8.33 s).
+
+| Slots | tok/s, 8 users | p95 latency, 8 users | median TTFT, 8 users |
+|---|---|---|---|
+| 1 | 81.6 (81.3 to 81.7) | 12.67 s (12.61 to 12.77) | 11117 ms (11108 to 11128) |
+| 2 | 104.8 (103.9 to 105.4) | 9.97 s (9.87 to 10.72) | 7543 ms (7489 to 7551) |
+| 4 | 126.7 (125.7 to 127.2) | 8.18 s (8.16 to 8.39) | 4591 ms (4586 to 4627) |
+| 8 | 133.3 (132.5 to 134.1) | 8.33 s (8.23 to 8.74) | 1108 ms (1103 to 1127) |
+
+**c. Prompt prefix cache** (`b_prefix`: about 1020 prompt tokens per request, of which about 1005 are reused when the cache is on). Pick: **on**. Median TTFT over all requests was 204 ms on vs 6575 ms off. The cost is a tail: the first request in each slot after a restart still has to read the whole prompt, so p95 latency at 8 users is 32.0 s with the cache on.
+
+| Users | TTFT off | TTFT on | tok/s off | tok/s on |
+|---|---|---|---|---|
+| 1 | 3304 ms (3284 to 3324) | 88 ms (87 to 108) | 25.7 (25.5 to 25.9) | 73.3 (56.9 to 74.2) |
+| 2 | 4986 ms (4948 to 5092) | 182 ms (181 to 183) | 27.4 (27.4 to 27.5) | 85.0 (82.5 to 85.2) |
+| 4 | 6720 ms (6699 to 6725) | 224 ms (215 to 229) | 28.6 (28.5 to 28.6) | 90.0 (89.6 to 90.7) |
+| 8 | 10056 ms (9893 to 10132) | 393 ms (392 to 409) | 29.0 (28.9 to 29.3) | 79.6 (79.6 to 79.9) |
+
+**d. Gateway response cache** (`c_repeated`: 24 different prompts in 48 requests, so 50% is the best possible hit rate). No pick by design. The cache stays off for later runs because the load tester replays the same list. Hit rate was 50% at 1 and 4 users and 44% at 8 users, where some repeats arrive while the first copy is still running.
+
+| Users | median latency off | median latency on | hit rate |
+|---|---|---|---|
+| 1 | 1.44 s (1.44 to 1.44) | 0.66 s (0.65 to 0.67) | 50% |
+| 4 | 3.69 s (3.68 to 3.70) | 1.79 s (1.78 to 1.83) | 50% |
+| 8 | 6.80 s (6.79 to 6.85) | 5.30 s (5.27 to 5.64) | 44% |
+
+**e. Model and quantization** (6 threads, 8 slots, prompt cache on, `a_short`). No pick: Phase 4 measures quality first. Q8_0 beat Q4_K_M for the 0.5B model at 4 users on this CPU.
+
+| Model | tok/s, 1 user | tok/s, 4 users |
+|---|---|---|
+| 0.5B Q4_K_M | 88.2 (86.2 to 88.7) | 137.7 (127.0 to 138.7) |
+| 0.5B Q8_0 | 82.2 (81.8 to 82.2) | 156.4 (156.3 to 157.5) |
+| 1.5B Q4_K_M | 42.3 (41.8 to 42.5) | 66.7 (66.7 to 67.2) |
+| 1.5B Q8_0 | 30.3 (30.1 to 30.6) | 57.6 (57.3 to 57.7) |
+
+**f. Gateway overhead** (fake engine with zero delay, 1 user, 1440 requests per path, direct and gateway runs interleaved). The gateway adds **3.4 ms at p50 and 3.8 ms at p95** (direct 1.59 ms p50, through the gateway 5.04 ms p50).
+
+Settings carried into Phase 4: 0.5B Q4_K_M as the default model (still open), 6 threads, 8 slots, prompt cache on, gateway response cache off. Charts: `results/charts/phase3_*.png`.
 
 ## Tests
 

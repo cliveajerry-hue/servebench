@@ -1,0 +1,174 @@
+{
+ "hardware": {
+  "cpu_model": "Intel(R) Core(TM) Ultra 7 258V",
+  "physical_cores": 8,
+  "logical_threads": 8,
+  "cpu_max_mhz_reported": 2200,
+  "ram_gb": 31.6,
+  "os": "Microsoft Windows 11 Pro",
+  "os_version": "10.0.26300",
+  "os_display_version": "26H2",
+  "power_plugged_in": true,
+  "wsl2": {
+   "installed": true,
+   "distro": "Ubuntu 26.04",
+   "kernel": "6.18.33.2-microsoft-standard-WSL2",
+   "vcpus": 8,
+   "ram_gb": 15.4
+  },
+  "engine_env": "WSL2 Ubuntu 26.04",
+  "python": "3.12.16"
+ },
+ "repeats": 3,
+ "smoke": false,
+ "order": [
+  "threads",
+  "slots",
+  "prefix_cache",
+  "response_cache",
+  "models",
+  "gateway_overhead"
+ ],
+ "baseline_settings": {
+  "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+  "threads": 8,
+  "slots": 1,
+  "prompt_cache": false,
+  "gateway_cache": false,
+  "engine": "llama",
+  "via_gateway": true
+ },
+ "workload_split": "dev",
+ "picks": {
+  "threads": {
+   "settings": {
+    "threads": 6
+   },
+   "rule": "highest median output tok/s at 4 users",
+   "why": "t6: 81.1 tok/s at 4 users, t4 75.3, t6 81.1, t8 66.5",
+   "settings_after": {
+    "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "threads": 6,
+    "slots": 1,
+    "prompt_cache": false,
+    "gateway_cache": false,
+    "engine": "llama",
+    "via_gateway": true
+   },
+   "thrown_out_repeats": 0,
+   "notes": [],
+   "duration_s": 1888.0
+  },
+  "slots": {
+   "settings": {
+    "slots": 8
+   },
+   "rule": "highest median output tok/s at 8 users, with 0 errors at 8 users in every repeat",
+   "why": "np8: 133.3 tok/s at 8 users, np1 81.6, np2 104.8, np4 126.7, np8 133.3",
+   "settings_after": {
+    "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "threads": 6,
+    "slots": 8,
+    "prompt_cache": false,
+    "gateway_cache": false,
+    "engine": "llama",
+    "via_gateway": true
+   },
+   "thrown_out_repeats": 0,
+   "notes": [],
+   "duration_s": 3488.3
+  },
+  "prefix_cache": {
+   "settings": {
+    "prompt_cache": true
+   },
+   "rule": "keep it on if it lowers the median TTFT (all requests, all user levels, all repeats)",
+   "why": "median TTFT on 204 ms vs off 6575 ms, kept on",
+   "settings_after": {
+    "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "threads": 6,
+    "slots": 8,
+    "prompt_cache": true,
+    "gateway_cache": false,
+    "engine": "llama",
+    "via_gateway": true
+   },
+   "thrown_out_repeats": 0,
+   "notes": [],
+   "duration_s": 4199.5
+  },
+  "response_cache": {
+   "settings": {},
+   "rule": "no pick, report the hit rate. The cache stays off for later experiments, because the load tester replays the same request list and would turn them into pure cache hits",
+   "why": "no pick by design, hit rate 44% at 8 users",
+   "settings_after": {
+    "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "threads": 6,
+    "slots": 8,
+    "prompt_cache": true,
+    "gateway_cache": false,
+    "engine": "llama",
+    "via_gateway": true
+   },
+   "thrown_out_repeats": 0,
+   "notes": [],
+   "duration_s": 1056.1
+  },
+  "models": {
+   "settings": {},
+   "rule": "no pick, Phase 4 adds quality first",
+   "why": "no pick by design",
+   "settings_after": {
+    "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "threads": 6,
+    "slots": 8,
+    "prompt_cache": true,
+    "gateway_cache": false,
+    "engine": "llama",
+    "via_gateway": true
+   },
+   "thrown_out_repeats": 0,
+   "notes": [],
+   "duration_s": 3008.7
+  },
+  "gateway_overhead": {
+   "settings": {},
+   "rule": "no pick, report gateway minus direct latency at 1 user, fake engine with zero delay",
+   "why": "gateway adds 3.42 ms at p50 and 3.82 ms at p95",
+   "settings_after": {
+    "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "threads": 6,
+    "slots": 8,
+    "prompt_cache": true,
+    "gateway_cache": false,
+    "engine": "llama",
+    "via_gateway": true
+   },
+   "thrown_out_repeats": 0,
+   "notes": [],
+   "duration_s": 228.7
+  }
+ },
+ "final_settings": {
+  "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+  "threads": 6,
+  "slots": 8,
+  "prompt_cache": true,
+  "gateway_cache": false,
+  "engine": "llama",
+  "via_gateway": true
+ },
+ "gateway_overhead_ms": {
+  "latency_p50_ms": 3.416,
+  "latency_p95_ms": 3.818,
+  "ttft_p50_ms": 1.47,
+  "ttft_p95_ms": 1.752,
+  "latency_p50_ms_per_repeat": [
+   3.191,
+   3.59,
+   3.432
+  ],
+  "requests_per_path": 1440
+ },
+ "total_duration_s_this_session": 13879.7
+}

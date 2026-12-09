@@ -10,6 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 BLUE, ORANGE, INK, INK2, GRID = "#257de0", "#f47230", "#191919", "#666666", "#e5e5e5"
+PALETTE = (BLUE, ORANGE, "#2a9d55", "#8a55c8")
 
 
 def _axes(title: str, ylabel: str, users: list[int]):
@@ -40,6 +41,27 @@ def _series(ax, levels: list[dict], key: str, color: str, label: str, scale: flo
     if direct_label:
         ax.annotate(label, (users[-1], med[-1]), xytext=(8, 0), textcoords="offset points", va="center",
                     color=INK, fontsize=9)
+
+
+def plot_configs(configs: dict[str, list[dict]], key: str, title: str, ylabel: str, scale: float,
+                 path: str | Path, note: str) -> Path:
+    """One line per config (levels as in a load test result), median with min to max bars. Returns the path."""
+    users = sorted({lv["users"] for levels in configs.values() for lv in levels})
+    fig, ax = _axes(title, ylabel, users)
+    n = len(configs)
+    for i, (name, levels) in enumerate(configs.items()):
+        nudge = 1.06 ** (i - (n - 1) / 2)  # side by side so the bars do not hide each other
+        _series(ax, [{**lv, "users": lv["users"] * nudge} for lv in levels], key, PALETTE[i % len(PALETTE)],
+                name, scale, direct_label=False)
+    ax.legend(frameon=False, loc="best", labelcolor=INK)
+    ax.set_ylim(bottom=0)
+    ax.set_xlim(users[0] / 1.4, users[-1] * 1.4)
+    fig.text(0.01, 0.01, note, fontsize=7, color=INK2)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, facecolor="white")
+    plt.close(fig)
+    return Path(path)
 
 
 def plot(result: dict, outdir: str | Path, prefix: str, note: str) -> list[Path]:
