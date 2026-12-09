@@ -2,7 +2,7 @@
 
 A small LLM inference service on a laptop CPU, measured end to end: latency, throughput and answer quality, before and after each optimization.
 
-Status: Phase 3 (optimizations on DEV workloads) done. The quality eval, the final run and the full README come in later phases.
+Status: Phase 4 (quality eval and freeze) done. The final run and the full README come in later phases.
 
 Engine: llama.cpp `llama-server` (official Linux CPU build b12977, run in WSL2). Models: Qwen2.5-0.5B-Instruct and Qwen2.5-1.5B-Instruct (GGUF). All numbers are laptop CPU numbers, not GPU numbers.
 
@@ -142,6 +142,27 @@ Run on Dec 9, 2026, 3.9 hours, Intel Core Ultra 7 258V, WSL2 Ubuntu 26.04, power
 **f. Gateway overhead** (fake engine with zero delay, 1 user, 1440 requests per path, direct and gateway runs interleaved). The gateway adds **3.4 ms at p50 and 3.8 ms at p95** (direct 1.59 ms p50, through the gateway 5.04 ms p50).
 
 Settings carried into Phase 4: 0.5B Q4_K_M as the default model (still open), 6 threads, 8 slots, prompt cache on, gateway response cache off. Charts: `results/charts/phase3_*.png`.
+
+## Phase 4: quality eval and freeze
+
+Data: 700 questions from the AG News test split ([fancyzhx/ag_news](https://huggingface.co/datasets/fancyzhx/ag_news), pinned revision, seed 2026), built by `python -m scripts.build_eval` (needs pyarrow, only for that one build). 200 are DEV and 500 are TEST, with no overlap. The card's license field says "unknown" and its summary says the AG corpus is for research and other non-commercial use. Both are stored in the data files. TEST is locked the same way as the FINAL workloads (`SERVEBENCH_PHASE5=1`), and no model has seen it.
+
+The eval (`servebench/evaluate.py`): zero-shot topic classification through the gateway with the Phase 3 settings (6 threads, 8 slots, prompt cache on, gateway cache off), 8 questions at a time. There is one prompt, written before any result: the labels World, Sports, Business and Sci/Tech, answer with only the label. Temperature 0, max 8 tokens, normal generation. The parser is strict: it trims whitespace and punctuation at the ends and then needs a case-insensitive exact match, so anything else is invalid and counts as wrong. Intervals are bootstrap 95% (10,000 resamples). Differences are paired (the same resampled questions for both models). A prompt fix was allowed only if a model gave over 20% invalid answers. None did (3.5% at most), so prompt v1 stands.
+
+Results on the 200 DEV questions (`results/phase4_eval.json`, every answer included). Speed is from the Phase 3 models experiment (DEV `a_short`, median of 3 repeats):
+
+| Model | DEV accuracy (95% interval) | invalid | tok/s, 1 user | tok/s, 4 users |
+|---|---|---|---|---|
+| 0.5B Q4_K_M | 68.5% (62.0 to 75.0) | 1.5% | 88.2 | 137.7 |
+| 0.5B Q8_0 | 66.5% (60.0 to 73.0) | 3.5% | 82.2 | 156.4 |
+| 1.5B Q4_K_M | 71.5% (65.0 to 77.5) | 1.0% | 42.3 | 66.7 |
+| 1.5B Q8_0 | 83.0% (77.5 to 88.0) | 0.0% | 30.3 | 57.6 |
+
+Paired differences (accuracy points, 95% interval): 0.5B Q4 minus Q8 +2.0 (-1.5 to +5.5). 1.5B Q4 minus Q8 -11.5 (-18.0 to -5.0). 0.5B minus 1.5B at Q4 -3.0 (-10.0 to +4.0), at Q8 -16.5 (-22.0 to -11.0). Only the two gaps that involve 1.5B Q8_0 are clearly above noise. Repeatability: 0.5B Q4_K_M asked twice on fresh engines changed 1 answer of 200 (68.5% then 69.0%).
+
+Freeze rule (set before the results): pick the most accurate model on DEV. If another model is within 2 points of it and faster at 4 users, pick the fastest such model instead. Pick: **1.5B Q8_0** (83.0%, the next best is 11.5 points behind). It is also the slowest model, about 2.4 times slower than 0.5B Q4_K_M at 4 users. Threads, slots and caches were picked on 0.5B Q4_K_M in Phase 3 and are carried over unchanged.
+
+`results/frozen.json` holds the frozen config, server args, engine build, the eval prompt and parser, hashes of the eval data, prompt, parser and all workloads, and the Phase 5 run list (baseline vs frozen, prefix cache, response cache, all 4 models on FINAL `a_short`, all 4 models on the 500 TEST questions). `results/frozen.sha256` holds its hash. Phase 5 calls `scripts.phase4.check_frozen()` first and stops if either file changed after its commit or any hash differs. Chart: `results/charts/phase4_speed_quality.png`.
 
 ## Tests
 

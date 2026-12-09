@@ -13,14 +13,15 @@ BLUE, ORANGE, INK, INK2, GRID = "#257de0", "#f47230", "#191919", "#666666", "#e5
 PALETTE = (BLUE, ORANGE, "#2a9d55", "#8a55c8")
 
 
-def _axes(title: str, ylabel: str, users: list[int]):
+def _axes(title: str, ylabel: str, users: list[int] | None = None, xlabel: str = "concurrent users"):
     fig, ax = plt.subplots(figsize=(6.4, 4.0), dpi=150)
     ax.set_title(title, loc="left", color=INK, fontsize=11)
-    ax.set_xlabel("concurrent users", color=INK2)
+    ax.set_xlabel(xlabel, color=INK2)
     ax.set_ylabel(ylabel, color=INK2)
-    ax.set_xscale("log", base=2)
-    ax.set_xticks(users, [str(u) for u in users])
-    ax.minorticks_off()
+    if users:
+        ax.set_xscale("log", base=2)
+        ax.set_xticks(users, [str(u) for u in users])
+        ax.minorticks_off()
     ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     for side in ("top", "right"):
@@ -91,3 +92,22 @@ def plot(result: dict, outdir: str | Path, prefix: str, note: str) -> list[Path]
         plt.close(fig)
         paths.append(path)
     return paths
+
+
+def plot_speed_quality(points: dict[str, dict], path: str | Path, note: str) -> Path:
+    """One point per model: accuracy with its 95% interval (vertical bar) vs output tok/s with min to max across
+    repeats (horizontal bar). Each point is a dict with tok, tok_min, tok_max, acc, acc_lo, acc_hi. Returns the path."""
+    fig, ax = _axes("Speed vs quality per model", "AG News DEV accuracy (%)", xlabel="output tokens / s at 4 users")
+    for i, (name, p) in enumerate(points.items()):
+        ax.errorbar(p["tok"], p["acc"] * 100, xerr=[[p["tok"] - p["tok_min"]], [p["tok_max"] - p["tok"]]],
+                    yerr=[[(p["acc"] - p["acc_lo"]) * 100], [(p["acc_hi"] - p["acc"]) * 100]], fmt="o",
+                    color=PALETTE[i % len(PALETTE)], markersize=7, capsize=3, markeredgecolor="white",
+                    markeredgewidth=1.5)
+        ax.annotate(name, (p["tok"], p["acc"] * 100), xytext=(8, 4), textcoords="offset points", color=INK, fontsize=9)
+    ax.set_xlim(0, max(p["tok_max"] for p in points.values()) * 1.25)
+    fig.text(0.01, 0.01, note, fontsize=7, color=INK2)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, facecolor="white")
+    plt.close(fig)
+    return Path(path)
