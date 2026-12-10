@@ -1,0 +1,1055 @@
+{
+ "note": "Every number a resume may use. value is copied from source at path (keys and list indexes). rounded is value rounded to digits decimals for display. tests/test_facts.py checks both against the source files.",
+ "facts": [
+  {
+   "id": "cpu",
+   "what": "CPU of every timed run",
+   "value": "Intel(R) Core(TM) Ultra 7 258V",
+   "unit": "text",
+   "source": "results/final.json",
+   "path": [
+    "hardware",
+    "cpu_model"
+   ]
+  },
+  {
+   "id": "cores",
+   "what": "physical CPU cores",
+   "value": 8,
+   "unit": "cores",
+   "source": "results/final.json",
+   "path": [
+    "hardware",
+    "physical_cores"
+   ]
+  },
+  {
+   "id": "ram_gb",
+   "what": "laptop RAM",
+   "value": 31.6,
+   "unit": "GB",
+   "source": "results/final.json",
+   "path": [
+    "hardware",
+    "ram_gb"
+   ]
+  },
+  {
+   "id": "wsl2_distro",
+   "what": "WSL2 distro the engine ran in",
+   "value": "Ubuntu 26.04",
+   "unit": "text",
+   "source": "results/final.json",
+   "path": [
+    "hardware",
+    "wsl2",
+    "distro"
+   ]
+  },
+  {
+   "id": "engine",
+   "what": "inference engine",
+   "value": "llama.cpp llama-server (official Linux CPU build, b12977)",
+   "unit": "text",
+   "source": "results/final.json",
+   "path": [
+    "engine",
+    "name"
+   ]
+  },
+  {
+   "id": "final_run_s",
+   "what": "length of the one final run",
+   "value": 24773.1,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "total_run_time_s"
+   ],
+   "rounded": 24773.0,
+   "digits": 0
+  },
+  {
+   "id": "test_questions",
+   "what": "locked AG News TEST questions",
+   "value": 500,
+   "unit": "questions",
+   "source": "results/final.json",
+   "path": [
+    "conditions",
+    "e",
+    "dataset",
+    "questions"
+   ]
+  },
+  {
+   "id": "q4_05_tuned_throughput_x_8u",
+   "what": "0.5B Q4_K_M: tuned vs plain serving, output tok/s ratio at 8 users",
+   "value": 2.0883176744100775,
+   "unit": "x",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "tuned_vs_plain_at_8_users",
+    0,
+    "throughput_x"
+   ],
+   "rounded": 2.09,
+   "digits": 2
+  },
+  {
+   "id": "q4_05_tuned_ttft_x_8u",
+   "what": "0.5B Q4_K_M: tuned vs plain serving, median TTFT times lower at 8 users",
+   "value": 21.81308664956685,
+   "unit": "x",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "tuned_vs_plain_at_8_users",
+    0,
+    "ttft_x_faster"
+   ],
+   "rounded": 21.8,
+   "digits": 1
+  },
+  {
+   "id": "q4_05_tuned_p95_change_8u",
+   "what": "0.5B Q4_K_M: tuned vs plain serving, p95 latency change at 8 users",
+   "value": -53.63932977335188,
+   "unit": "%",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "tuned_vs_plain_at_8_users",
+    0,
+    "p95_change_pct"
+   ],
+   "rounded": -54.0,
+   "digits": 0
+  },
+  {
+   "id": "q4_05_plain_tok_s_8u",
+   "what": "0.5B Q4_K_M plain: output tok/s at 8 users (median of 3)",
+   "value": 70.37328065894462,
+   "unit": "tok/s",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "table",
+    "0.5B Q4_K_M plain",
+    3,
+    "output_tok_per_s",
+    "median"
+   ],
+   "rounded": 70.4,
+   "digits": 1
+  },
+  {
+   "id": "q4_05_plain_p95_8u",
+   "what": "0.5B Q4_K_M plain: p95 latency at 8 users (median of 3)",
+   "value": 15.9404763,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "table",
+    "0.5B Q4_K_M plain",
+    3,
+    "latency_p95_s",
+    "median"
+   ],
+   "rounded": 15.94,
+   "digits": 2
+  },
+  {
+   "id": "q4_05_plain_ttft_8u",
+   "what": "0.5B Q4_K_M plain: median TTFT at 8 users (median of 3)",
+   "value": 12.5734885,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "table",
+    "0.5B Q4_K_M plain",
+    3,
+    "ttft_p50_s",
+    "median"
+   ],
+   "rounded": 12.573,
+   "digits": 3
+  },
+  {
+   "id": "q4_05_tuned_tok_s_8u",
+   "what": "0.5B Q4_K_M tuned: output tok/s at 8 users (median of 3)",
+   "value": 146.96176580629492,
+   "unit": "tok/s",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "table",
+    "0.5B Q4_K_M tuned",
+    3,
+    "output_tok_per_s",
+    "median"
+   ],
+   "rounded": 147.0,
+   "digits": 1
+  },
+  {
+   "id": "q4_05_tuned_p95_8u",
+   "what": "0.5B Q4_K_M tuned: p95 latency at 8 users (median of 3)",
+   "value": 7.39011165,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "table",
+    "0.5B Q4_K_M tuned",
+    3,
+    "latency_p95_s",
+    "median"
+   ],
+   "rounded": 7.39,
+   "digits": 2
+  },
+  {
+   "id": "q4_05_tuned_ttft_8u",
+   "what": "0.5B Q4_K_M tuned: median TTFT at 8 users (median of 3)",
+   "value": 0.5764195000000001,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "table",
+    "0.5B Q4_K_M tuned",
+    3,
+    "ttft_p50_s",
+    "median"
+   ],
+   "rounded": 0.576,
+   "digits": 3
+  },
+  {
+   "id": "q8_15_tuned_throughput_x_8u",
+   "what": "1.5B Q8_0: tuned vs plain serving, output tok/s ratio at 8 users",
+   "value": 2.532281997326125,
+   "unit": "x",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "tuned_vs_plain_at_8_users",
+    1,
+    "throughput_x"
+   ],
+   "rounded": 2.53,
+   "digits": 2
+  },
+  {
+   "id": "q8_15_tuned_ttft_x_8u",
+   "what": "1.5B Q8_0: tuned vs plain serving, median TTFT times lower at 8 users",
+   "value": 23.800084296829542,
+   "unit": "x",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "tuned_vs_plain_at_8_users",
+    1,
+    "ttft_x_faster"
+   ],
+   "rounded": 23.8,
+   "digits": 1
+  },
+  {
+   "id": "q8_15_tuned_p95_change_8u",
+   "what": "1.5B Q8_0: tuned vs plain serving, p95 latency change at 8 users",
+   "value": -59.672505573733844,
+   "unit": "%",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "tuned_vs_plain_at_8_users",
+    1,
+    "p95_change_pct"
+   ],
+   "rounded": -60.0,
+   "digits": 0
+  },
+  {
+   "id": "q8_15_plain_tok_s_8u",
+   "what": "1.5B Q8_0 plain: output tok/s at 8 users (median of 3)",
+   "value": 25.264511075143275,
+   "unit": "tok/s",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "table",
+    "1.5B Q8_0 plain",
+    3,
+    "output_tok_per_s",
+    "median"
+   ],
+   "rounded": 25.3,
+   "digits": 1
+  },
+  {
+   "id": "q8_15_plain_p95_8u",
+   "what": "1.5B Q8_0 plain: p95 latency at 8 users (median of 3)",
+   "value": 42.83454885,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "table",
+    "1.5B Q8_0 plain",
+    3,
+    "latency_p95_s",
+    "median"
+   ],
+   "rounded": 42.83,
+   "digits": 2
+  },
+  {
+   "id": "q8_15_plain_ttft_8u",
+   "what": "1.5B Q8_0 plain: median TTFT at 8 users (median of 3)",
+   "value": 35.461483,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "table",
+    "1.5B Q8_0 plain",
+    3,
+    "ttft_p50_s",
+    "median"
+   ],
+   "rounded": 35.461,
+   "digits": 3
+  },
+  {
+   "id": "q8_15_tuned_tok_s_8u",
+   "what": "1.5B Q8_0 tuned: output tok/s at 8 users (median of 3)",
+   "value": 63.976866566831816,
+   "unit": "tok/s",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "table",
+    "1.5B Q8_0 tuned",
+    3,
+    "output_tok_per_s",
+    "median"
+   ],
+   "rounded": 64.0,
+   "digits": 1
+  },
+  {
+   "id": "q8_15_tuned_p95_8u",
+   "what": "1.5B Q8_0 tuned: p95 latency at 8 users (median of 3)",
+   "value": 17.2741003,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "table",
+    "1.5B Q8_0 tuned",
+    3,
+    "latency_p95_s",
+    "median"
+   ],
+   "rounded": 17.27,
+   "digits": 2
+  },
+  {
+   "id": "q8_15_tuned_ttft_8u",
+   "what": "1.5B Q8_0 tuned: median TTFT at 8 users (median of 3)",
+   "value": 1.489973,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "a",
+    "table",
+    "1.5B Q8_0 tuned",
+    3,
+    "ttft_p50_s",
+    "median"
+   ],
+   "rounded": 1.49,
+   "digits": 3
+  },
+  {
+   "id": "prefix_ttft_off",
+   "what": "frozen config, b_prefix: median TTFT over all levels, prompt cache off",
+   "value": 19.8451895,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "b",
+    "ttft_p50_all_levels_s",
+    "off"
+   ],
+   "rounded": 19.85,
+   "digits": 2
+  },
+  {
+   "id": "prefix_ttft_on",
+   "what": "frozen config, b_prefix: median TTFT over all levels, prompt cache on",
+   "value": 0.525587,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "b",
+    "ttft_p50_all_levels_s",
+    "on"
+   ],
+   "rounded": 0.53,
+   "digits": 2
+  },
+  {
+   "id": "prefix_p95_8u_off",
+   "what": "frozen config, b_prefix: p95 latency at 8 users, prompt cache off",
+   "value": 122.08272459999999,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "b",
+    "table",
+    "off",
+    3,
+    "latency_p95_s",
+    "median"
+   ],
+   "rounded": 122.08,
+   "digits": 2
+  },
+  {
+   "id": "prefix_p95_8u_on",
+   "what": "frozen config, b_prefix: p95 latency at 8 users, prompt cache on (cold-slot tail)",
+   "value": 89.52553335,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "b",
+    "table",
+    "on",
+    3,
+    "latency_p95_s",
+    "median"
+   ],
+   "rounded": 89.53,
+   "digits": 2
+  },
+  {
+   "id": "rcache_latency_1u_off",
+   "what": "frozen config, c_repeated: median latency at 1 user, response cache off",
+   "value": 4.1296175,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "c",
+    "table",
+    "off",
+    0,
+    "latency_p50_s",
+    "median"
+   ],
+   "rounded": 4.13,
+   "digits": 2
+  },
+  {
+   "id": "rcache_latency_1u_on",
+   "what": "frozen config, c_repeated: median latency at 1 user, response cache on",
+   "value": 1.944238,
+   "unit": "s",
+   "source": "results/final.json",
+   "path": [
+    "c",
+    "table",
+    "on",
+    0,
+    "latency_p50_s",
+    "median"
+   ],
+   "rounded": 1.94,
+   "digits": 2
+  },
+  {
+   "id": "rcache_hit_1u",
+   "what": "frozen config, c_repeated: hit rate at 1 user (0.5 is the best possible)",
+   "value": 0.5,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "c",
+    "table",
+    "on",
+    0,
+    "cache_hit_rate"
+   ],
+   "rounded": 0.5,
+   "digits": 2
+  },
+  {
+   "id": "tok_s_1u_05b_q4_k_m",
+   "what": "0.5B Q4_K_M, tuned serving, a_short: output tok/s at 1 user",
+   "value": 88.02837965534324,
+   "unit": "tok/s",
+   "source": "results/final.json",
+   "path": [
+    "d",
+    "table",
+    "0.5B Q4_K_M",
+    0,
+    "output_tok_per_s",
+    "median"
+   ],
+   "rounded": 88.0,
+   "digits": 1
+  },
+  {
+   "id": "tok_s_4u_05b_q4_k_m",
+   "what": "0.5B Q4_K_M, tuned serving, a_short: output tok/s at 4 users",
+   "value": 136.53122182944813,
+   "unit": "tok/s",
+   "source": "results/final.json",
+   "path": [
+    "d",
+    "table",
+    "0.5B Q4_K_M",
+    1,
+    "output_tok_per_s",
+    "median"
+   ],
+   "rounded": 136.5,
+   "digits": 1
+  },
+  {
+   "id": "test_acc_05b_q4_k_m",
+   "what": "0.5B Q4_K_M: AG News TEST accuracy (500 questions)",
+   "value": 0.654,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "accuracy",
+    "0.5B Q4_K_M",
+    "accuracy"
+   ],
+   "rounded": 0.654,
+   "digits": 3
+  },
+  {
+   "id": "test_acc_lo_05b_q4_k_m",
+   "what": "0.5B Q4_K_M: TEST accuracy, 95% bootstrap interval low",
+   "value": 0.612,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "accuracy",
+    "0.5B Q4_K_M",
+    "accuracy_ci95",
+    0
+   ],
+   "rounded": 0.612,
+   "digits": 3
+  },
+  {
+   "id": "test_acc_hi_05b_q4_k_m",
+   "what": "0.5B Q4_K_M: TEST accuracy, 95% bootstrap interval high",
+   "value": 0.696,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "accuracy",
+    "0.5B Q4_K_M",
+    "accuracy_ci95",
+    1
+   ],
+   "rounded": 0.696,
+   "digits": 3
+  },
+  {
+   "id": "tok_s_1u_05b_q8_0",
+   "what": "0.5B Q8_0, tuned serving, a_short: output tok/s at 1 user",
+   "value": 83.64663188495412,
+   "unit": "tok/s",
+   "source": "results/final.json",
+   "path": [
+    "d",
+    "table",
+    "0.5B Q8_0",
+    0,
+    "output_tok_per_s",
+    "median"
+   ],
+   "rounded": 83.6,
+   "digits": 1
+  },
+  {
+   "id": "tok_s_4u_05b_q8_0",
+   "what": "0.5B Q8_0, tuned serving, a_short: output tok/s at 4 users",
+   "value": 156.46333645173678,
+   "unit": "tok/s",
+   "source": "results/final.json",
+   "path": [
+    "d",
+    "table",
+    "0.5B Q8_0",
+    1,
+    "output_tok_per_s",
+    "median"
+   ],
+   "rounded": 156.5,
+   "digits": 1
+  },
+  {
+   "id": "test_acc_05b_q8_0",
+   "what": "0.5B Q8_0: AG News TEST accuracy (500 questions)",
+   "value": 0.638,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "accuracy",
+    "0.5B Q8_0",
+    "accuracy"
+   ],
+   "rounded": 0.638,
+   "digits": 3
+  },
+  {
+   "id": "test_acc_lo_05b_q8_0",
+   "what": "0.5B Q8_0: TEST accuracy, 95% bootstrap interval low",
+   "value": 0.596,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "accuracy",
+    "0.5B Q8_0",
+    "accuracy_ci95",
+    0
+   ],
+   "rounded": 0.596,
+   "digits": 3
+  },
+  {
+   "id": "test_acc_hi_05b_q8_0",
+   "what": "0.5B Q8_0: TEST accuracy, 95% bootstrap interval high",
+   "value": 0.68,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "accuracy",
+    "0.5B Q8_0",
+    "accuracy_ci95",
+    1
+   ],
+   "rounded": 0.68,
+   "digits": 3
+  },
+  {
+   "id": "tok_s_1u_15b_q4_k_m",
+   "what": "1.5B Q4_K_M, tuned serving, a_short: output tok/s at 1 user",
+   "value": 42.43122304773958,
+   "unit": "tok/s",
+   "source": "results/final.json",
+   "path": [
+    "d",
+    "table",
+    "1.5B Q4_K_M",
+    0,
+    "output_tok_per_s",
+    "median"
+   ],
+   "rounded": 42.4,
+   "digits": 1
+  },
+  {
+   "id": "tok_s_4u_15b_q4_k_m",
+   "what": "1.5B Q4_K_M, tuned serving, a_short: output tok/s at 4 users",
+   "value": 66.4099230541904,
+   "unit": "tok/s",
+   "source": "results/final.json",
+   "path": [
+    "d",
+    "table",
+    "1.5B Q4_K_M",
+    1,
+    "output_tok_per_s",
+    "median"
+   ],
+   "rounded": 66.4,
+   "digits": 1
+  },
+  {
+   "id": "test_acc_15b_q4_k_m",
+   "what": "1.5B Q4_K_M: AG News TEST accuracy (500 questions)",
+   "value": 0.706,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "accuracy",
+    "1.5B Q4_K_M",
+    "accuracy"
+   ],
+   "rounded": 0.706,
+   "digits": 3
+  },
+  {
+   "id": "test_acc_lo_15b_q4_k_m",
+   "what": "1.5B Q4_K_M: TEST accuracy, 95% bootstrap interval low",
+   "value": 0.666,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "accuracy",
+    "1.5B Q4_K_M",
+    "accuracy_ci95",
+    0
+   ],
+   "rounded": 0.666,
+   "digits": 3
+  },
+  {
+   "id": "test_acc_hi_15b_q4_k_m",
+   "what": "1.5B Q4_K_M: TEST accuracy, 95% bootstrap interval high",
+   "value": 0.744,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "accuracy",
+    "1.5B Q4_K_M",
+    "accuracy_ci95",
+    1
+   ],
+   "rounded": 0.744,
+   "digits": 3
+  },
+  {
+   "id": "tok_s_1u_15b_q8_0",
+   "what": "1.5B Q8_0, tuned serving, a_short: output tok/s at 1 user",
+   "value": 30.601862716684277,
+   "unit": "tok/s",
+   "source": "results/final.json",
+   "path": [
+    "d",
+    "table",
+    "1.5B Q8_0",
+    0,
+    "output_tok_per_s",
+    "median"
+   ],
+   "rounded": 30.6,
+   "digits": 1
+  },
+  {
+   "id": "tok_s_4u_15b_q8_0",
+   "what": "1.5B Q8_0, tuned serving, a_short: output tok/s at 4 users",
+   "value": 56.471014899243876,
+   "unit": "tok/s",
+   "source": "results/final.json",
+   "path": [
+    "d",
+    "table",
+    "1.5B Q8_0",
+    1,
+    "output_tok_per_s",
+    "median"
+   ],
+   "rounded": 56.5,
+   "digits": 1
+  },
+  {
+   "id": "test_acc_15b_q8_0",
+   "what": "1.5B Q8_0: AG News TEST accuracy (500 questions)",
+   "value": 0.766,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "accuracy",
+    "1.5B Q8_0",
+    "accuracy"
+   ],
+   "rounded": 0.766,
+   "digits": 3
+  },
+  {
+   "id": "test_acc_lo_15b_q8_0",
+   "what": "1.5B Q8_0: TEST accuracy, 95% bootstrap interval low",
+   "value": 0.728,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "accuracy",
+    "1.5B Q8_0",
+    "accuracy_ci95",
+    0
+   ],
+   "rounded": 0.728,
+   "digits": 3
+  },
+  {
+   "id": "test_acc_hi_15b_q8_0",
+   "what": "1.5B Q8_0: TEST accuracy, 95% bootstrap interval high",
+   "value": 0.802,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "accuracy",
+    "1.5B Q8_0",
+    "accuracy_ci95",
+    1
+   ],
+   "rounded": 0.802,
+   "digits": 3
+  },
+  {
+   "id": "diff_q4_minus_q8_05",
+   "what": "TEST accuracy, 0.5B Q4_K_M minus 0.5B Q8_0 (paired)",
+   "value": 0.016,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "paired_differences",
+    0,
+    "diff"
+   ],
+   "rounded": 0.016,
+   "digits": 3
+  },
+  {
+   "id": "diff_q4_minus_q8_05_lo",
+   "what": "TEST accuracy, 0.5B Q4_K_M minus 0.5B Q8_0, 95% interval low",
+   "value": -0.002,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "paired_differences",
+    0,
+    "ci95",
+    0
+   ],
+   "rounded": -0.002,
+   "digits": 3
+  },
+  {
+   "id": "diff_q4_minus_q8_05_hi",
+   "what": "TEST accuracy, 0.5B Q4_K_M minus 0.5B Q8_0, 95% interval high",
+   "value": 0.036,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "paired_differences",
+    0,
+    "ci95",
+    1
+   ],
+   "rounded": 0.036,
+   "digits": 3
+  },
+  {
+   "id": "diff_q4_minus_q8_15",
+   "what": "TEST accuracy, 1.5B Q4_K_M minus 1.5B Q8_0 (paired)",
+   "value": -0.06,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "paired_differences",
+    1,
+    "diff"
+   ],
+   "rounded": -0.06,
+   "digits": 3
+  },
+  {
+   "id": "diff_q4_minus_q8_15_lo",
+   "what": "TEST accuracy, 1.5B Q4_K_M minus 1.5B Q8_0, 95% interval low",
+   "value": -0.104,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "paired_differences",
+    1,
+    "ci95",
+    0
+   ],
+   "rounded": -0.104,
+   "digits": 3
+  },
+  {
+   "id": "diff_q4_minus_q8_15_hi",
+   "what": "TEST accuracy, 1.5B Q4_K_M minus 1.5B Q8_0, 95% interval high",
+   "value": -0.016,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "paired_differences",
+    1,
+    "ci95",
+    1
+   ],
+   "rounded": -0.016,
+   "digits": 3
+  },
+  {
+   "id": "diff_05_minus_15_q4",
+   "what": "TEST accuracy, 0.5B Q4_K_M minus 1.5B Q4_K_M (paired)",
+   "value": -0.052,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "paired_differences",
+    2,
+    "diff"
+   ],
+   "rounded": -0.052,
+   "digits": 3
+  },
+  {
+   "id": "diff_05_minus_15_q4_lo",
+   "what": "TEST accuracy, 0.5B Q4_K_M minus 1.5B Q4_K_M, 95% interval low",
+   "value": -0.102,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "paired_differences",
+    2,
+    "ci95",
+    0
+   ],
+   "rounded": -0.102,
+   "digits": 3
+  },
+  {
+   "id": "diff_05_minus_15_q4_hi",
+   "what": "TEST accuracy, 0.5B Q4_K_M minus 1.5B Q4_K_M, 95% interval high",
+   "value": 0.0,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "paired_differences",
+    2,
+    "ci95",
+    1
+   ],
+   "rounded": 0.0,
+   "digits": 3
+  },
+  {
+   "id": "diff_05_minus_15_q8",
+   "what": "TEST accuracy, 0.5B Q8_0 minus 1.5B Q8_0 (paired)",
+   "value": -0.128,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "paired_differences",
+    3,
+    "diff"
+   ],
+   "rounded": -0.128,
+   "digits": 3
+  },
+  {
+   "id": "diff_05_minus_15_q8_lo",
+   "what": "TEST accuracy, 0.5B Q8_0 minus 1.5B Q8_0, 95% interval low",
+   "value": -0.164,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "paired_differences",
+    3,
+    "ci95",
+    0
+   ],
+   "rounded": -0.164,
+   "digits": 3
+  },
+  {
+   "id": "diff_05_minus_15_q8_hi",
+   "what": "TEST accuracy, 0.5B Q8_0 minus 1.5B Q8_0, 95% interval high",
+   "value": -0.092,
+   "unit": "fraction",
+   "source": "results/final.json",
+   "path": [
+    "e",
+    "paired_differences",
+    3,
+    "ci95",
+    1
+   ],
+   "rounded": -0.092,
+   "digits": 3
+  },
+  {
+   "id": "dev_acc_1.5b_q8_0",
+   "what": "1.5B Q8_0: AG News DEV accuracy (200 questions, used to pick it)",
+   "value": 0.83,
+   "unit": "fraction",
+   "source": "results/frozen.json",
+   "path": [
+    "freeze_decision",
+    "dev_accuracy",
+    "1.5B Q8_0"
+   ],
+   "rounded": 0.83,
+   "digits": 3
+  },
+  {
+   "id": "gw_overhead_p50",
+   "what": "gateway overhead at p50, fake engine with zero delay, 1 user (Phase 3, DEV)",
+   "value": 3.416,
+   "unit": "ms",
+   "source": "results/phase3_gateway_overhead.json",
+   "path": [
+    "overhead",
+    "latency_p50_ms"
+   ],
+   "rounded": 3.4,
+   "digits": 1
+  },
+  {
+   "id": "gw_overhead_p95",
+   "what": "gateway overhead at p95, fake engine with zero delay, 1 user (Phase 3, DEV)",
+   "value": 3.818,
+   "unit": "ms",
+   "source": "results/phase3_gateway_overhead.json",
+   "path": [
+    "overhead",
+    "latency_p95_ms"
+   ],
+   "rounded": 3.8,
+   "digits": 1
+  },
+  {
+   "id": "gw_overhead_requests",
+   "what": "requests per path in the gateway overhead test",
+   "value": 1440,
+   "unit": "requests",
+   "source": "results/phase3_gateway_overhead.json",
+   "path": [
+    "overhead",
+    "requests_per_path"
+   ]
+  }
+ ]
+}
