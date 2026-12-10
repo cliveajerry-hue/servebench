@@ -2,7 +2,7 @@
 
 A small LLM inference service on a laptop CPU, measured end to end: latency, throughput and answer quality, before and after each optimization.
 
-Status: Phase 4 (quality eval and freeze) done. The final run and the full README come in later phases.
+Status: Phase 5 (the final run) done. The full README comes in Phase 6. Phases 2 to 4 used DEV data only and are labeled DEV. The final numbers are in [Final results](#final-results-final-workloads-and-test-set).
 
 Engine: llama.cpp `llama-server` (official Linux CPU build b12977, run in WSL2). Models: Qwen2.5-0.5B-Instruct and Qwen2.5-1.5B-Instruct (GGUF). All numbers are laptop CPU numbers, not GPU numbers.
 
@@ -45,7 +45,7 @@ curl -s localhost:8000/v1/chat/completions -H 'content-type: application/json' \
 curl -s localhost:8000/metrics | grep ^servebench_
 ```
 
-## Phase 2: workloads, load tester, baseline
+## Phase 2: workloads, load tester, baseline (DEV)
 
 Workloads (`servebench/workloads/`, built by `python -m scripts.build_workloads`) come from [databricks-dolly-15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k) (CC BY-SA 3.0, pinned revision, seed 2026). Each file stores its source, license, seed and a sha256 of its content.
 
@@ -143,7 +143,7 @@ Run on Dec 9, 2026, 3.9 hours, Intel Core Ultra 7 258V, WSL2 Ubuntu 26.04, power
 
 Settings carried into Phase 4: 0.5B Q4_K_M as the default model (still open), 6 threads, 8 slots, prompt cache on, gateway response cache off. Charts: `results/charts/phase3_*.png`.
 
-## Phase 4: quality eval and freeze
+## Phase 4: quality eval and freeze (DEV)
 
 Data: 700 questions from the AG News test split ([fancyzhx/ag_news](https://huggingface.co/datasets/fancyzhx/ag_news), pinned revision, seed 2026), built by `python -m scripts.build_eval` (needs pyarrow, only for that one build). 200 are DEV and 500 are TEST, with no overlap. The card's license field says "unknown" and its summary says the AG corpus is for research and other non-commercial use. Both are stored in the data files. TEST is locked the same way as the FINAL workloads (`SERVEBENCH_PHASE5=1`), and no model has seen it.
 
@@ -162,7 +162,69 @@ Paired differences (accuracy points, 95% interval): 0.5B Q4 minus Q8 +2.0 (-1.5 
 
 Freeze rule (set before the results): pick the most accurate model on DEV. If another model is within 2 points of it and faster at 4 users, pick the fastest such model instead. Pick: **1.5B Q8_0** (83.0%, the next best is 11.5 points behind). It is also the slowest model, about 2.4 times slower than 0.5B Q4_K_M at 4 users. Threads, slots and caches were picked on 0.5B Q4_K_M in Phase 3 and are carried over unchanged.
 
-`results/frozen.json` holds the frozen config, server args, engine build, the eval prompt and parser, hashes of the eval data, prompt, parser and all workloads, and the Phase 5 run list (baseline vs frozen, prefix cache, response cache, all 4 models on FINAL `a_short`, all 4 models on the 500 TEST questions). `results/frozen.sha256` holds its hash. Phase 5 calls `scripts.phase4.check_frozen()` first and stops if either file changed after its commit or any hash differs. Chart: `results/charts/phase4_speed_quality.png`.
+`results/frozen.json` holds the frozen config, server args, engine build, the eval prompt and parser, hashes of the eval data, prompt, parser and all workloads, and the Phase 5 run list (serving and model comparison, amended before the final run as described below, prefix cache, response cache, all 4 models on FINAL `a_short`, all 4 models on the 500 TEST questions). `results/frozen.sha256` holds its hash. Phase 5 calls `scripts.phase4.check_frozen()` first and stops if either file changed after its commit or any hash differs. Chart: `results/charts/phase4_speed_quality.png`.
+
+## Final results (FINAL workloads and TEST set)
+
+The frozen plan in `results/frozen.json` was run once by `scripts/phase5.py`. It used the FINAL workloads (48 requests per level, never used before) and the 500 locked TEST questions. Settings were not changed after the freeze. One change was made to the plan before the run, with no FINAL or TEST data loaded, and it is recorded in `frozen.json` under `amendments`. As frozen, run a compared the baseline (0.5B Q4_K_M, plain serving) with the frozen config (1.5B Q8_0, tuned serving), which changes the model and the serving at once. So run a now has 4 configs, and each serving gain is measured on one model at a time.
+
+- Plain serving: 8 threads, 1 slot, no caches (the Phase 2 baseline settings). Tuned serving: 6 threads, 8 slots with continuous batching, prompt cache on, gateway cache off (the frozen settings).
+- Runs a to d use the Phase 3 design: 3 paired, interleaved repeats, the config order rotates, the engine restarts per config with a 30 s cooldown, and there are idle checks, standby and update checks, CPU logging and redo rules. Run e asks each model all 500 TEST questions once through the gateway, 8 at a time.
+- Run on Dec 10, 2026, one session, no crash and no resume. It took 6.9 hours (24,773 s, the estimate was 7.5 h). Intel Core Ultra 7 258V, WSL2 Ubuntu 26.04, power mode Best performance, plugged in from start to end, Windows Update paused. There were no standby or update events and every idle check passed (1.9% to 5.3% Windows CPU). One check failed once (Windows telemetry at 17.5%) and passed on the retry a minute later. No repeat was thrown out or redone, and every request returned without error. Under load the CPU ran at 130% to 164% of base speed (median per cell and repeat). 20 of the 4,943 CPU samples read 0% performance while CPU time was about 80%, which is a counter read glitch and not a slowdown.
+- Every number below is from `results/final.json` and `results/final_<run>.json`. Load test cells are the median of 3 repeats with min to max in brackets. Laptop CPU numbers, not GPU numbers.
+
+**a. Plain vs tuned serving, per model** (`a_short` FINAL).
+
+| Config | tok/s, 1 user | tok/s, 8 users | p95 latency, 8 users | median TTFT, 8 users |
+|---|---|---|---|---|
+| 0.5B Q4_K_M plain (baseline) | 72.5 (71.8 to 76.3) | 70.4 (68.0 to 73.4) | 15.94 s (14.79 to 16.98) | 12573 ms (12034 to 13060) |
+| 0.5B Q4_K_M tuned | 89.8 (87.7 to 90.9) | 147.0 (146.7 to 147.1) | 7.39 s (7.38 to 7.42) | 576 ms (560 to 586) |
+| 1.5B Q8_0 plain | 25.6 (24.7 to 25.6) | 25.3 (25.3 to 25.4) | 42.83 s (42.66 to 44.15) | 35461 ms (35296 to 35511) |
+| 1.5B Q8_0 tuned (frozen) | 30.8 (30.8 to 30.9) | 64.0 (63.6 to 64.3) | 17.27 s (17.13 to 17.44) | 1490 ms (1450 to 1512) |
+
+At 8 users tuned serving gave **0.5B Q4_K_M 2.09 times the throughput, a 21.8 times lower median TTFT and a 54% lower p95 latency**, and **1.5B Q8_0 2.53 times the throughput, a 23.8 times lower median TTFT and a 60% lower p95**. Within each paired repeat the throughput gain was 2.00 to 2.16 times (0.5B) and 2.52 to 2.53 times (1.5B). All 4 levels for every config are in `final.json`. Charts: `results/charts/final_a_*.png`.
+
+**b. Prompt prefix cache off vs on** (frozen config, `b_prefix` FINAL). Median TTFT over all requests: 19.8 s off, 0.53 s on. The tail stays long with the cache on, because the first request in each slot still reads the whole long prompt.
+
+| Users | TTFT off | TTFT on | p95 latency off | p95 latency on |
+|---|---|---|---|---|
+| 1 | 9963 ms (9941 to 9969) | 241 ms (236 to 241) | 14.80 s (14.78 to 14.86) | 5.12 s (5.02 to 5.21) |
+| 2 | 15054 ms (14408 to 16082) | 461 ms (459 to 472) | 26.91 s (26.58 to 27.16) | 6.91 s (6.81 to 6.93) |
+| 4 | 20094 ms (20094 to 20129) | 570 ms (552 to 577) | 57.22 s (57.22 to 57.77) | 40.20 s (39.91 to 40.41) |
+| 8 | 27995 ms (27981 to 28042) | 975 ms (952 to 988) | 122.08 s (119.35 to 124.42) | 89.53 s (89.29 to 90.95) |
+
+**c. Gateway response cache off vs on** (frozen config, `c_repeated` FINAL, 50% is the best possible hit rate). The tok/s with the cache on is served speed (hits are replayed by the gateway), not generation speed. The cache halved median latency at 1 user. At 4 and 8 users the median barely moved, because the median request is still a miss, and repeats that arrive while the first copy is still running miss too.
+
+| Users | median latency off | median latency on | hit rate | served tok/s off | served tok/s on |
+|---|---|---|---|---|---|
+| 1 | 4.13 s (4.08 to 4.13) | 1.94 s (1.93 to 1.96) | 50% | 31.1 | 61.4 |
+| 4 | 8.73 s (8.71 to 8.75) | 8.52 s (8.50 to 8.55) | 46% | 58.4 | 99.3 |
+| 8 | 15.45 s (15.40 to 15.50) | 15.72 s (15.69 to 15.77) | 38% | 65.5 | 94.6 |
+
+**d. Model and quantization** (tuned serving, `a_short` FINAL), output tok/s:
+
+| Model | 1 user | 4 users |
+|---|---|---|
+| 0.5B Q4_K_M | 88.0 (87.8 to 88.1) | 136.5 (136.5 to 137.9) |
+| 0.5B Q8_0 | 83.6 (83.6 to 83.8) | 156.5 (156.2 to 156.8) |
+| 1.5B Q4_K_M | 42.4 (42.2 to 43.0) | 66.4 (66.3 to 67.3) |
+| 1.5B Q8_0 | 30.6 (30.4 to 30.7) | 56.5 (53.5 to 56.6) |
+
+**e. AG News accuracy on the 500 TEST questions** (tuned serving, prompt v1, bootstrap 95% intervals):
+
+| Model | TEST accuracy | correct | invalid |
+|---|---|---|---|
+| 0.5B Q4_K_M | 65.4% (61.2 to 69.6) | 327 | 2.0% |
+| 0.5B Q8_0 | 63.8% (59.6 to 68.0) | 319 | 2.6% |
+| 1.5B Q4_K_M | 70.6% (66.6 to 74.4) | 353 | 1.0% |
+| 1.5B Q8_0 | 76.6% (72.8 to 80.2) | 383 | 1.2% |
+
+Paired differences (accuracy points, 95% interval): 0.5B Q4 minus Q8 +1.6 (-0.2 to +3.6). 1.5B Q4 minus Q8 -6.0 (-10.4 to -1.6). 0.5B minus 1.5B at Q4 -5.2 (-10.2 to 0.0), at Q8 -12.8 (-16.4 to -9.2). The frozen model scored 76.6% on TEST, 6.4 points below its 83.0% on DEV. That drop is expected, because DEV was used to pick it. Speed vs quality chart: `results/charts/final_e_speed_quality.png`.
+
+```bash
+~/servebench-venv/bin/python -m scripts.phase5            # the real run (refuses if results/final.json exists)
+~/servebench-venv/bin/python -m scripts.phase5 --smoke    # tiny dry run on DEV data into results/raw/phase5_smoke/
+```
 
 ## Tests
 

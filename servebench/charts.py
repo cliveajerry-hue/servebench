@@ -94,10 +94,11 @@ def plot(result: dict, outdir: str | Path, prefix: str, note: str) -> list[Path]
     return paths
 
 
-def plot_speed_quality(points: dict[str, dict], path: str | Path, note: str) -> Path:
+def plot_speed_quality(points: dict[str, dict], path: str | Path, note: str,
+                       ylabel: str = "AG News DEV accuracy (%)") -> Path:
     """One point per model: accuracy with its 95% interval (vertical bar) vs output tok/s with min to max across
     repeats (horizontal bar). Each point is a dict with tok, tok_min, tok_max, acc, acc_lo, acc_hi. Returns the path."""
-    fig, ax = _axes("Speed vs quality per model", "AG News DEV accuracy (%)", xlabel="output tokens / s at 4 users")
+    fig, ax = _axes("Speed vs quality per model", ylabel, xlabel="output tokens / s at 4 users")
     for i, (name, p) in enumerate(points.items()):
         ax.errorbar(p["tok"], p["acc"] * 100, xerr=[[p["tok"] - p["tok_min"]], [p["tok_max"] - p["tok"]]],
                     yerr=[[(p["acc"] - p["acc_lo"]) * 100], [(p["acc_hi"] - p["acc"]) * 100]], fmt="o",
